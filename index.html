@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Неоновий бар — Гра «21»</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="club">
+    <img class="club-photo club-photo-left" src="club-left.jpg" alt="" width="750" height="500">
+    <main>
+        <header>
+            <h1>21</h1>
+            <p>Раунд <strong id="round">0 / 3</strong></p>
+        </header>
+        <div class="players">
+            <section class="player" id="player">
+                <h2 id="name">Гравець</h2>
+                <p class="face">?</p>
+                <p class="points">Очки <strong class="score">0</strong></p>
+            </section>
+            <section class="player" id="computer">
+                <h2>Комп’ютер</h2>
+                <p class="face">?</p>
+                <p class="points">Очки <strong class="score">0</strong></p>
+            </section>
+        </div>
+        <p id="status" role="status"></p>
+        <button id="draw" type="button">Відкрити жетони</button>
+    </main>
+    <img class="club-photo club-photo-right" src="club-right.jpg" alt="" width="750" height="1124">
+</div>
+<script>
+    const tokens = [
+        { rank: '6', points: 6 }, { rank: '7', points: 7 },
+        { rank: '8', points: 8 }, { rank: '9', points: 9 },
+        { rank: '10', points: 10 }, { rank: 'В', points: 2 },
+        { rank: 'Д', points: 3 }, { rank: 'К', points: 4 },
+        { rank: 'Т', points: 11 }
+    ];
+    const lights = ['#c9fff6', '#ffe0f1', '#f8e6a9', '#e7d3ff'];
+    const limit = 3;
+    const draw = document.querySelector('#draw');
+    const statusText = document.querySelector('#status');
+    const playerPanel = document.querySelector('#player');
+    const computerPanel = document.querySelector('#computer');
+    let round = 0;
+    let playerScore = 0;
+    let computerScore = 0;
+
+    let name = prompt('Введіть своє ім’я');
+    while (name !== null && name.trim() === '') {
+        name = prompt('Ім’я не може бути порожнім. Введіть ім’я');
+    }
+    name = name === null ? 'Гравець' : name.trim();
+    document.querySelector('#name').textContent = name;
+
+    function deal(panel) {
+        const token = tokens[Math.floor(Math.random() * tokens.length)];
+        const color = lights[Math.floor(Math.random() * lights.length)];
+        const face = panel.querySelector('.face');
+        face.textContent = token.rank;
+        face.style.color = color;
+        face.style.textShadow = '0 0 9px ' + color;
+        face.title = 'Номінал — ' + token.points + ' очок';
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            face.getAnimations().forEach(animation => animation.cancel());
+            face.animate(
+                [
+                    { transform: 'perspective(420px) rotateY(-175deg)', opacity: 0.35 },
+                    { transform: 'perspective(420px) rotateY(-90deg)', opacity: 0.7 },
+                    { transform: 'perspective(420px) rotateY(0deg)', opacity: 1 }
+                ],
+                { duration: 360, easing: 'ease-out' }
+            );
+        }
+        return token.points;
+    }
+
+    draw.addEventListener('click', function () {
+        round++;
+        playerScore += deal(playerPanel);
+        computerScore += deal(computerPanel);
+        playerPanel.querySelector('.score').textContent = playerScore;
+        computerPanel.querySelector('.score').textContent = computerScore;
+        document.querySelector('#round').textContent = round + ' / ' + limit;
+
+        if (round === limit) {
+            draw.disabled = true;
+            if (playerScore === computerScore) {
+                statusText.textContent = 'Нічия!';
+                return;
+            }
+            const playerWon = playerScore > computerScore;
+            const winnerPanel = playerWon ? playerPanel : computerPanel;
+            winnerPanel.style.backgroundColor = '#182e30';
+            winnerPanel.style.borderColor = '#77f5e1';
+            winnerPanel.style.boxShadow = '0 0 18px #77f5e166';
+            statusText.textContent = playerWon ? name + ' перемагає!' : 'Комп’ютер перемагає!';
+        }
+    });
+</script>
+</body>
+</html>
